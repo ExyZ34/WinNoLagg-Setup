@@ -1,14 +1,14 @@
 <div align="center">
 
-# ⚡ WinNoLagg v1.0.0
+# ⚡ WinNoLagg v1.1.0
 
 **Комплексный игровой оптимизатор для Windows 10 / 11 — стабильный 1% Low, минимальный Input Lag и настройка графики игр до запуска.**
 
-[![Release](https://img.shields.io/badge/Release-v1.0.0-white?style=for-the-badge)](https://github.com/ExyZ34/WinNoLagg-Setup/releases/tag/v1.0.0)
+[![Release](https://img.shields.io/badge/Release-v1.1.0-white?style=for-the-badge)](https://github.com/ExyZ34/WinNoLagg-Setup/releases/tag/v1.1.0)
 [![Platform](https://img.shields.io/badge/OS-Windows%2010%20%2F%2011-0078D4?style=for-the-badge)](#)
 [![Discord](https://img.shields.io/badge/Discord-Join%20Community-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/3NcEuAFUNT)
 
-### ⬇️ [Скачать WinNoLagg_Setup.exe (v1.0.0)](https://github.com/ExyZ34/WinNoLagg-Setup/releases/latest/download/WinNoLagg_Setup.exe)
+### ⬇️ [Скачать WinNoLagg_Setup_v1.1.0.exe (v1.1.0)](https://github.com/ExyZ34/WinNoLagg-Setup/releases/latest/download/WinNoLagg_Setup_v1.1.0.exe)
 
 </div>
 
@@ -69,7 +69,7 @@
 
 ## 🚀 Быстрая установка
 
-1. Скачай файл **[WinNoLagg_Setup.exe](https://github.com/ExyZ34/WinNoLagg-Setup/releases/latest/download/WinNoLagg_Setup.exe)** из раздела [Releases](https://github.com/ExyZ34/WinNoLagg-Setup/releases/tag/v1.0.0) (или прямо из корня репозитория).
+1. Скачай файл **[WinNoLagg_Setup_v1.1.0.exe](https://github.com/ExyZ34/WinNoLagg-Setup/releases/latest/download/WinNoLagg_Setup_v1.1.0.exe)** из раздела [Releases](https://github.com/ExyZ34/WinNoLagg-Setup/releases/tag/v1.1.0) (или прямо из корня репозитория).
 2. Запусти установщик, выбери папку установки (по умолчанию `%LOCALAPPDATA%\Programs\WinNoLagg`) и отметь создание ярлыков.
 3. Нажми **«Установить WinNoLagg»** и запусти программу **от имени администратора** для полного доступа ко всем системным твикам, очистке Standby RAM и настройке DNS.
 

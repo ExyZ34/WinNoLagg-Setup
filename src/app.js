@@ -66,7 +66,7 @@ async function runInstallation() {
   errEl.classList.add("hidden");
   finishBox.classList.add("hidden");
   retryBox.classList.add("hidden");
-  titleEl.textContent = "Установка WinNoLagg 1.0…";
+  titleEl.textContent = "Установка WinNoLagg 1.1.0…";
   subEl.textContent = "Копирование WinNoLagg.exe в выбранную папку…";
   fillEl.style.width = "32%";
 
@@ -77,7 +77,7 @@ async function runInstallation() {
   setTimeout(() => {
     if (fillEl.style.width === "32%") {
       fillEl.style.width = "72%";
-      subEl.textContent = "Создание ярлыков и регистрация версии 1.0…";
+      subEl.textContent = "Создание ярлыков и регистрация версии 1.1.0…";
     }
   }, 450);
 
@@ -90,7 +90,7 @@ async function runInstallation() {
   if (res.ok) {
     installedExePath = res.exe_path;
     fillEl.style.width = "100%";
-    titleEl.textContent = "WinNoLagg 1.0 установлен!";
+    titleEl.textContent = "WinNoLagg 1.1.0 установлен!";
     subEl.textContent = res.message;
     finishBox.classList.remove("hidden");
   } else {
@@ -107,8 +107,21 @@ window.addEventListener("DOMContentLoaded", async () => {
   renderWave();
 
   const win = getCurrentWindow();
-  document.getElementById("win-min").addEventListener("click", () => win.minimize());
-  document.getElementById("win-close").addEventListener("click", () => win.close());
+  document.getElementById("win-min").addEventListener("click", async () => {
+    try {
+      await win.minimize();
+    } catch (e) {
+      console.error(e);
+    }
+  });
+  document.getElementById("win-close").addEventListener("click", async () => {
+    try {
+      await win.close();
+    } catch (_) {
+      // Fallback to native exit if window.close is blocked
+    }
+    await invoke("cmd_close_installer");
+  });
 
   const defDir = await invoke("cmd_default_install_dir");
   document.getElementById("install-path").value = defDir;

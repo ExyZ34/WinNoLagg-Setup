@@ -65,6 +65,8 @@ body {
 .titlebar-controls {
   display: flex;
   gap: 2px;
+  position: relative;
+  z-index: 20;
 }
 
 .win-btn {

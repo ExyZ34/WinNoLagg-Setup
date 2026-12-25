@@ -85,7 +85,7 @@ async fn cmd_browse_folder(initial: String) -> Option<String> {
         let ps = format!(
             "Add-Type -AssemblyName System.Windows.Forms; \
              $dlg = New-Object System.Windows.Forms.FolderBrowserDialog; \
-             $dlg.Description = 'Выберите папку для установки WinNoLagg 1.0'; \
+             $dlg.Description = 'Выберите папку для установки WinNoLagg 1.1.0'; \
              if (Test-Path '{}') {{ $dlg.SelectedPath = '{}' }}; \
              if ($dlg.ShowDialog() -eq 'OK') {{ Write-Output $dlg.SelectedPath }}",
             safe_init, safe_init
@@ -114,7 +114,7 @@ fn write_shortcut(lnk_ps_dir: &str, exe_path: &str, work_dir: &str) {
          $sc.TargetPath = '{}'; \
          $sc.WorkingDirectory = '{}'; \
          $sc.IconLocation = '{},0'; \
-         $sc.Description = 'WinNoLagg 1.0 Optimizer'; \
+         $sc.Description = 'WinNoLagg 1.1.0 Optimizer'; \
          $sc.Save()",
         lnk_ps_dir, safe_exe, safe_dir, safe_exe
     );
@@ -210,7 +210,7 @@ async fn cmd_run_install(
 
         InstallResult {
             ok: true,
-            message: format!("WinNoLagg 1.0 установлен в {}", dir_str),
+            message: format!("WinNoLagg 1.1.0 установлен в {}", dir_str),
             exe_path: exe_str,
         }
     })
@@ -231,6 +231,11 @@ fn cmd_launch_and_exit(exe_path: String, launch: bool, app: AppHandle) {
 }
 
 #[tauri::command]
+fn cmd_close_installer(app: AppHandle) {
+    app.exit(0);
+}
+
+#[tauri::command]
 fn cmd_open_discord() {
     let _ = shell_open("https://discord.gg/3NcEuAFUNT");
 }
@@ -242,6 +247,7 @@ fn main() {
             cmd_browse_folder,
             cmd_run_install,
             cmd_launch_and_exit,
+            cmd_close_installer,
             cmd_open_discord,
         ])
         .run(tauri::generate_context!())
