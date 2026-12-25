@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WinNoLagg</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Montserrat:wght@600;700;800;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="setup-frame">
+    <!-- Custom Frameless Titlebar matching WinNoLagg -->
+    <div class="titlebar" data-tauri-drag-region>
+      <div class="titlebar-left" data-tauri-drag-region>
+        <span class="titlebar-mark"></span>
+        <span class="titlebar-title" data-tauri-drag-region>WinNoLagg · v1.0.0</span>
+      </div>
+      <div class="titlebar-controls">
+        <button id="win-min" class="win-btn" title="Свернуть">
+          <svg width="11" height="11" viewBox="0 0 12 12"><rect x="2" y="5.5" width="8" height="1.2" fill="currentColor"/></svg>
+        </button>
+        <button id="win-close" class="win-btn win-close" title="Закрыть установщик">
+          <svg width="11" height="11" viewBox="0 0 12 12"><path d="M3 3l6 6M9 3l-6 6" stroke="currentColor" stroke-width="1.3"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Animated Horizontal Game Covers Background -->
+    <div class="setup-stage">
+      <div class="cover-wave-viewport" aria-hidden="true">
+        <div id="wave-1" class="cover-wave-track wave-slow"></div>
+        <div id="wave-2" class="cover-wave-track wave-med"></div>
+        <div id="wave-3" class="cover-wave-track wave-fast"></div>
+        <div id="wave-4" class="cover-wave-track wave-slow"></div>
+      </div>
+      <div class="stage-scrim"></div>
+
+      <!-- Wizard Card -->
+      <div class="wizard-card">
+        <div class="step-dots">
+          <span class="step-dot active" data-step="1">1. Приветствие</span>
+          <span class="step-dot" data-step="2">2. Папка установки</span>
+          <span class="step-dot" data-step="3">3. Установка</span>
+        </div>
+
+        <!-- STEP 1: Welcome -->
+        <section class="wizard-step active" id="step-1">
+          <div class="badge-pill">РЕЛИЗ 1.0 · X64 / X86 WINDOWS</div>
+          <h1>Добро пожаловать в WinNoLagg</h1>
+          <p class="lead">
+            Мощный оптимизатор ПК и игр в один клик: стабильный 1% Low, таймер 0.5 мс, очистка памяти, живой мониторинг и тонкая настройка графики без лишнего хлама.
+          </p>
+          <div class="feature-chips">
+            <span>⚡ Максимум FPS и низкий Input Lag</span>
+            <span>🎮 Авто-ускорение под игры</span>
+            <span>🛡️ Безопасный откат изменений</span>
+          </div>
+          <div class="wizard-footer">
+            <button id="btn-discord" class="discord-btn" title="Присоединиться к Discord">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <path d="M20.317 4.37a19.79 19.79 0 0 0-4.885-1.515.074.074 0 0 0-.079.037c-.21.375-.444.864-.608 1.25a18.27 18.27 0 0 0-5.487 0 12.64 12.64 0 0 0-.617-1.25.077.077 0 0 0-.079-.037A19.736 19.736 0 0 0 3.677 4.37a.07.07 0 0 0-.032.027C.533 9.046-.32 13.58.099 18.057a.082.082 0 0 0 .031.057 19.9 19.9 0 0 0 5.993 3.03.078.078 0 0 0 .084-.028c.462-.63.874-1.295 1.226-1.994a.076.076 0 0 0-.041-.106 13.107 13.107 0 0 1-1.872-.892.077.077 0 0 1-.008-.128 10.2 10.2 0 0 0 .372-.292.074.074 0 0 1 .077-.01c3.928 1.793 8.18 1.793 12.062 0a.074.074 0 0 1 .078.01c.12.098.246.198.373.292a.077.077 0 0 1-.006.127 12.299 12.299 0 0 1-1.873.892.077.077 0 0 0-.041.107c.36.698.772 1.362 1.225 1.993a.076.076 0 0 0 .084.028 19.839 19.839 0 0 0 6.002-3.03.077.077 0 0 0 .032-.054c.5-5.177-.838-9.674-3.549-13.66a.061.061 0 0 0-.031-.028zM8.02 15.33c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.956-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.956 2.418-2.157 2.418zm7.975 0c-1.183 0-2.157-1.085-2.157-2.419 0-1.333.955-2.419 2.157-2.419 1.21 0 2.176 1.096 2.157 2.42 0 1.333-.946 2.418-2.157 2.418z"/>
+              </svg>
+              <span>Discord</span>
+            </button>
+            <button id="btn-to-step-2" class="btn btn-primary">Далее →</button>
+          </div>
+        </section>
+
+        <!-- STEP 2: Minimal Path & Shortcuts -->
+        <section class="wizard-step" id="step-2">
+          <h2>Куда установить WinNoLagg?</h2>
+          <p class="muted" style="margin-bottom:14px;">Выберите папку установки. Всё остальное настроится автоматически.</p>
+
+          <label class="field-lbl">
+            <span>Папка установки</span>
+            <div class="path-row">
+              <input id="install-path" type="text" class="text-input" placeholder="C:\Users\...\AppData\Local\Programs\WinNoLagg" />
+              <button id="btn-browse" class="btn btn-ghost">Обзор…</button>
+            </div>
+          </label>
+
+          <div class="options-stack">
+            <label class="toggle-row">
+              <span class="switch"><input type="checkbox" id="chk-desktop" checked /><span class="slider"></span></span>
+              <span>Создать ярлык на Рабочем столе</span>
+            </label>
+            <label class="toggle-row">
+              <span class="switch"><input type="checkbox" id="chk-startmenu" checked /><span class="slider"></span></span>
+              <span>Добавить в меню Пуск Windows</span>
+            </label>
+          </div>
+
+          <div class="wizard-footer">
+            <button id="btn-back-1" class="btn btn-ghost">← Назад</button>
+            <button id="btn-start-install" class="btn btn-primary">Установить WinNoLagg</button>
+          </div>
+        </section>
+
+        <!-- STEP 3: Progress & Finish -->
+        <section class="wizard-step" id="step-3">
+          <h2 id="install-title">Установка WinNoLagg 1.0…</h2>
+          <p id="install-sub" class="muted" style="margin-bottom:14px;">Подготовка файлов…</p>
+
+          <div class="progress-track">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+          <p id="install-error" class="error-line hidden"></p>
+
+          <div id="finish-box" class="hidden" style="margin-top:16px;">
+            <label class="toggle-row" style="margin-bottom:14px;">
+              <span class="switch"><input type="checkbox" id="chk-launch-after" checked /><span class="slider"></span></span>
+              <span>Запустить WinNoLagg сразу после закрытия</span>
+            </label>
+            <div class="wizard-footer">
+              <div></div>
+              <button id="btn-finish" class="btn btn-primary">Готово</button>
+            </div>
+          </div>
+
+          <div id="retry-box" class="wizard-footer hidden" style="margin-top:16px;">
+            <button id="btn-back-2" class="btn btn-ghost">← Назад</button>
+            <button id="btn-retry" class="btn btn-primary">Повторить</button>
+          </div>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script src="app.js"></script>
+</body>
+</html>
