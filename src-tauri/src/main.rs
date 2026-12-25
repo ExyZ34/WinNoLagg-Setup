@@ -183,7 +183,7 @@ async fn cmd_run_install(
             hkcu.create_subkey(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\WinNoLagg")
         {
             let _ = key.set_value("DisplayName", &"WinNoLagg");
-            let _ = key.set_value("DisplayVersion", &"1.0.0");
+            let _ = key.set_value("DisplayVersion", &"1.1.0");
             let _ = key.set_value("Publisher", &"WinNoLagg");
             let _ = key.set_value("InstallLocation", &dir_str);
             let _ = key.set_value("DisplayIcon", &exe_str);
