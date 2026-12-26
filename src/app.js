@@ -29,6 +29,42 @@ const WAVE_COVERS = [
 ];
 
 let installedExePath = "";
+let isUpdateMode = false;
+
+function applyUpdateModeUi(found, installDir = "", installedVer = "") {
+  isUpdateMode = Boolean(found);
+  const banner = document.getElementById("existing-install-banner");
+  const bannerTitle = document.getElementById("existing-install-title");
+  const bannerPath = document.getElementById("existing-install-path");
+  const btnStep2 = document.getElementById("btn-to-step-2");
+  const dot2 = document.getElementById("step-dot-2");
+  const dot3 = document.getElementById("step-dot-3");
+  const step2Title = document.getElementById("step2-title");
+  const step2Sub = document.getElementById("step2-sub");
+  const startBtn = document.getElementById("btn-start-install");
+
+  if (banner) banner.classList.toggle("hidden", !isUpdateMode);
+  if (isUpdateMode) {
+    const verLabel = installedVer ? ` (v${installedVer})` : "";
+    if (bannerTitle) bannerTitle.textContent = `✓ Найден установленный WinNoLagg${verLabel} — доступен режим обновления`;
+    if (bannerPath) bannerPath.textContent = installDir;
+    if (btnStep2) btnStep2.textContent = "Обновить →";
+    if (dot2) dot2.textContent = "2. Папка обновления";
+    if (dot3) dot3.textContent = "3. Обновление";
+    if (step2Title) step2Title.textContent = "Обновить установленный WinNoLagg";
+    if (step2Sub) {
+      step2Sub.textContent = "Найдена установленная версия в папке ниже. Файл программы будет обновлён с сохранением ваших конфигов и настроек.";
+    }
+    if (startBtn) startBtn.textContent = "Обновить WinNoLagg";
+  } else {
+    if (btnStep2) btnStep2.textContent = "Далее →";
+    if (dot2) dot2.textContent = "2. Папка установки";
+    if (dot3) dot3.textContent = "3. Установка";
+    if (step2Title) step2Title.textContent = "Куда установить WinNoLagg?";
+    if (step2Sub) step2Sub.textContent = "Выберите папку установки. Всё остальное настроится автоматически.";
+    if (startBtn) startBtn.textContent = "Установить WinNoLagg";
+  }
+}
 
 function renderWave() {
   for (let row = 0; row < 4; row++) {
@@ -66,8 +102,10 @@ async function runInstallation() {
   errEl.classList.add("hidden");
   finishBox.classList.add("hidden");
   retryBox.classList.add("hidden");
-  titleEl.textContent = "Установка WinNoLagg 1.1.0…";
-  subEl.textContent = "Копирование WinNoLagg.exe в выбранную папку…";
+  titleEl.textContent = isUpdateMode ? "Обновление WinNoLagg 1.2…" : "Установка WinNoLagg 1.2…";
+  subEl.textContent = isUpdateMode
+    ? "Закрытие запущенного процесса и обновление WinNoLagg.exe…"
+    : "Копирование WinNoLagg.exe в выбранную папку…";
   fillEl.style.width = "32%";
 
   const installDir = document.getElementById("install-path").value.trim();
@@ -77,7 +115,9 @@ async function runInstallation() {
   setTimeout(() => {
     if (fillEl.style.width === "32%") {
       fillEl.style.width = "72%";
-      subEl.textContent = "Создание ярлыков и регистрация версии 1.1.0…";
+      subEl.textContent = isUpdateMode
+        ? "Обновление ярлыков и регистрация версии 1.2…"
+        : "Создание ярлыков и регистрация версии 1.2…";
     }
   }, 450);
 
@@ -85,18 +125,19 @@ async function runInstallation() {
     installDir,
     desktopShortcut,
     startMenuShortcut,
+    isUpdate: isUpdateMode,
   });
 
   if (res.ok) {
     installedExePath = res.exe_path;
     fillEl.style.width = "100%";
-    titleEl.textContent = "WinNoLagg 1.1.0 установлен!";
+    titleEl.textContent = isUpdateMode ? "WinNoLagg 1.2 обновлён!" : "WinNoLagg 1.2 установлен!";
     subEl.textContent = res.message;
     finishBox.classList.remove("hidden");
   } else {
     fillEl.style.width = "15%";
-    titleEl.textContent = "Ошибка установки";
-    subEl.textContent = "Не удалось завершить установку.";
+    titleEl.textContent = isUpdateMode ? "Ошибка обновления" : "Ошибка установки";
+    subEl.textContent = isUpdateMode ? "Не удалось завершить обновление." : "Не удалось завершить установку.";
     errEl.textContent = res.message;
     errEl.classList.remove("hidden");
     retryBox.classList.remove("hidden");
@@ -123,8 +164,20 @@ window.addEventListener("DOMContentLoaded", async () => {
     await invoke("cmd_close_installer");
   });
 
-  const defDir = await invoke("cmd_default_install_dir");
-  document.getElementById("install-path").value = defDir;
+  const detected = await invoke("cmd_detect_existing_install", { customDir: null });
+  const installPathInput = document.getElementById("install-path");
+  installPathInput.value = detected.install_dir || (await invoke("cmd_default_install_dir"));
+  applyUpdateModeUi(detected.found, installPathInput.value, detected.installed_version || "");
+
+  let dirCheckTimer = null;
+  installPathInput.addEventListener("input", () => {
+    clearTimeout(dirCheckTimer);
+    dirCheckTimer = setTimeout(async () => {
+      const val = installPathInput.value.trim();
+      const info = await invoke("cmd_detect_existing_install", { customDir: val });
+      applyUpdateModeUi(info.found, info.install_dir || val, info.installed_version || "");
+    }, 200);
+  });
 
   document.getElementById("btn-discord").addEventListener("click", () => invoke("cmd_open_discord"));
   document.getElementById("btn-to-step-2").addEventListener("click", () => goStep(2));
@@ -132,13 +185,21 @@ window.addEventListener("DOMContentLoaded", async () => {
   document.getElementById("btn-back-2").addEventListener("click", () => goStep(2));
 
   document.getElementById("btn-browse").addEventListener("click", async () => {
-    const cur = document.getElementById("install-path").value.trim();
+    const cur = installPathInput.value.trim();
     const chosen = await invoke("cmd_browse_folder", { initial: cur });
     if (chosen) {
-      const normalized = chosen.toLowerCase().endsWith("winnolagg")
-        ? chosen
-        : `${chosen.replace(/[\\\/]+$/, "")}\\WinNoLagg`;
-      document.getElementById("install-path").value = normalized;
+      const directInfo = await invoke("cmd_detect_existing_install", { customDir: chosen });
+      if (directInfo.found) {
+        installPathInput.value = chosen;
+        applyUpdateModeUi(true, chosen, directInfo.installed_version || "");
+      } else {
+        const normalized = chosen.toLowerCase().endsWith("winnolagg")
+          ? chosen
+          : `${chosen.replace(/[\\\/]+$/, "")}\\WinNoLagg`;
+        installPathInput.value = normalized;
+        const normInfo = await invoke("cmd_detect_existing_install", { customDir: normalized });
+        applyUpdateModeUi(normInfo.found, normalized, normInfo.installed_version || "");
+      }
     }
   });
 

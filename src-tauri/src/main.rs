@@ -73,6 +73,154 @@ fn shell_open(target: &str) -> bool {
     ret > 32
 }
 
+#[derive(Serialize)]
+struct ExistingInstallInfo {
+    found: bool,
+    install_dir: String,
+    installed_version: String,
+}
+
+fn has_winnolagg_exe(dir: &std::path::Path) -> bool {
+    dir.join("WinNoLagg.exe").is_file()
+        || dir.join("winnolagg.exe").is_file()
+        || dir.join("WinNoLag.exe").is_file()
+}
+
+fn read_registry_install() -> Option<(String, String)> {
+    for root in [
+        RegKey::predef(HKEY_CURRENT_USER),
+        RegKey::predef(HKEY_LOCAL_MACHINE),
+    ] {
+        if let Ok(key) =
+            root.open_subkey(r"Software\Microsoft\Windows\CurrentVersion\Uninstall\WinNoLagg")
+        {
+            let ver: String = key.get_value("DisplayVersion").unwrap_or_default();
+            if let Ok(loc) = key.get_value::<String, _>("InstallLocation") {
+                let p = PathBuf::from(loc.trim().trim_matches('"'));
+                if has_winnolagg_exe(&p) {
+                    return Some((p.to_string_lossy().into_owned(), ver));
+                }
+            }
+            if let Ok(icon) = key.get_value::<String, _>("DisplayIcon") {
+                let p = PathBuf::from(icon.trim().trim_matches('"'));
+                if let Some(parent) = p.parent() {
+                    if has_winnolagg_exe(parent) {
+                        return Some((parent.to_string_lossy().into_owned(), ver));
+                    }
+                }
+            }
+        }
+    }
+    None
+}
+
+fn detect_shortcut_target_dir() -> Option<String> {
+    let ps = "$ws = New-Object -ComObject WScript.Shell; \
+              $links = @(\
+                (Join-Path ([Environment]::GetFolderPath('Desktop')) 'WinNoLagg.lnk'), \
+                (Join-Path ([Environment]::GetFolderPath('StartMenu')) 'Programs\\WinNoLagg\\WinNoLagg.lnk')\
+              ); \
+              foreach ($l in $links) { \
+                if (Test-Path $l) { \
+                  $t = $ws.CreateShortcut($l).TargetPath; \
+                  if ($t -and (Test-Path $t)) { Write-Output (Split-Path -Parent $t); break } \
+                } \
+              }";
+    let (ok, out, _) = run_ps(ps);
+    if ok && !out.is_empty() {
+        let p = PathBuf::from(&out);
+        if has_winnolagg_exe(&p) {
+            return Some(p.to_string_lossy().into_owned());
+        }
+    }
+    None
+}
+
+#[tauri::command]
+async fn cmd_detect_existing_install(custom_dir: Option<String>) -> ExistingInstallInfo {
+    tauri::async_runtime::spawn_blocking(move || {
+        let reg_info = read_registry_install();
+        if let Some(raw) = custom_dir {
+            let trimmed = raw.trim().trim_matches('"');
+            if trimmed.is_empty() {
+                return ExistingInstallInfo {
+                    found: false,
+                    install_dir: String::new(),
+                    installed_version: String::new(),
+                };
+            }
+            let p = PathBuf::from(trimmed);
+            let found = has_winnolagg_exe(&p);
+            let ver = if found {
+                reg_info
+                    .as_ref()
+                    .filter(|(rp, _)| rp.eq_ignore_ascii_case(trimmed))
+                    .map(|(_, v)| v.clone())
+                    .unwrap_or_default()
+            } else {
+                String::new()
+            };
+            return ExistingInstallInfo {
+                found,
+                install_dir: p.to_string_lossy().into_owned(),
+                installed_version: ver,
+            };
+        }
+
+        if let Some((dir, ver)) = reg_info {
+            return ExistingInstallInfo {
+                found: true,
+                install_dir: dir,
+                installed_version: ver,
+            };
+        }
+
+        let mut candidates: Vec<PathBuf> = vec![default_dir_path()];
+        if let Ok(local) = std::env::var("LOCALAPPDATA") {
+            candidates.push(PathBuf::from(&local).join("Programs").join("WinNoLag"));
+        }
+        if let Ok(pf) = std::env::var("ProgramFiles") {
+            candidates.push(PathBuf::from(&pf).join("WinNoLagg"));
+        }
+        if let Ok(pf86) = std::env::var("ProgramFiles(x86)") {
+            candidates.push(PathBuf::from(&pf86).join("WinNoLagg"));
+        }
+        if let Ok(profile) = std::env::var("USERPROFILE") {
+            candidates.push(PathBuf::from(&profile).join("Desktop").join("WinNoLagg"));
+        }
+
+        for cand in candidates {
+            if has_winnolagg_exe(&cand) {
+                return ExistingInstallInfo {
+                    found: true,
+                    install_dir: cand.to_string_lossy().into_owned(),
+                    installed_version: String::new(),
+                };
+            }
+        }
+
+        if let Some(dir) = detect_shortcut_target_dir() {
+            return ExistingInstallInfo {
+                found: true,
+                install_dir: dir,
+                installed_version: String::new(),
+            };
+        }
+
+        ExistingInstallInfo {
+            found: false,
+            install_dir: default_dir_path().to_string_lossy().into_owned(),
+            installed_version: String::new(),
+        }
+    })
+    .await
+    .unwrap_or_else(|_| ExistingInstallInfo {
+        found: false,
+        install_dir: default_dir_path().to_string_lossy().into_owned(),
+        installed_version: String::new(),
+    })
+}
+
 #[tauri::command]
 fn cmd_default_install_dir() -> String {
     default_dir_path().to_string_lossy().into_owned()
@@ -85,7 +233,7 @@ async fn cmd_browse_folder(initial: String) -> Option<String> {
         let ps = format!(
             "Add-Type -AssemblyName System.Windows.Forms; \
              $dlg = New-Object System.Windows.Forms.FolderBrowserDialog; \
-             $dlg.Description = 'Выберите папку для установки WinNoLagg 1.1.0'; \
+             $dlg.Description = 'Выберите папку для установки или обновления WinNoLagg 1.2'; \
              if (Test-Path '{}') {{ $dlg.SelectedPath = '{}' }}; \
              if ($dlg.ShowDialog() -eq 'OK') {{ Write-Output $dlg.SelectedPath }}",
             safe_init, safe_init
@@ -114,7 +262,7 @@ fn write_shortcut(lnk_ps_dir: &str, exe_path: &str, work_dir: &str) {
          $sc.TargetPath = '{}'; \
          $sc.WorkingDirectory = '{}'; \
          $sc.IconLocation = '{},0'; \
-         $sc.Description = 'WinNoLagg 1.1.0 Optimizer'; \
+         $sc.Description = 'WinNoLagg 1.2 Optimizer'; \
          $sc.Save()",
         lnk_ps_dir, safe_exe, safe_dir, safe_exe
     );
@@ -126,6 +274,7 @@ async fn cmd_run_install(
     install_dir: String,
     desktop_shortcut: bool,
     start_menu_shortcut: bool,
+    is_update: Option<bool>,
 ) -> InstallResult {
     tauri::async_runtime::spawn_blocking(move || {
         let dir_clean = install_dir.trim().trim_matches('"');
@@ -134,13 +283,16 @@ async fn cmd_run_install(
         } else {
             PathBuf::from(dir_clean)
         };
+        let updating = is_update.unwrap_or_else(|| has_winnolagg_exe(&target_dir));
 
         // Close any already-running WinNoLagg instance before writing binary
-        let _ = Command::new("taskkill")
-            .args(["/F", "/IM", "winnolagg.exe"])
-            .creation_flags(CREATE_NO_WINDOW)
-            .output();
-        std::thread::sleep(std::time::Duration::from_millis(250));
+        for proc_name in ["WinNoLagg.exe", "winnolagg.exe", "WinNoLag.exe"] {
+            let _ = Command::new("taskkill")
+                .args(["/F", "/T", "/IM", proc_name])
+                .creation_flags(CREATE_NO_WINDOW)
+                .output();
+        }
+        std::thread::sleep(std::time::Duration::from_millis(350));
 
         if let Err(e) = fs::create_dir_all(&target_dir) {
             return InstallResult {
@@ -210,7 +362,11 @@ async fn cmd_run_install(
 
         InstallResult {
             ok: true,
-            message: format!("WinNoLagg 1.1.0 установлен в {}", dir_str),
+            message: if updating {
+                format!("WinNoLagg 1.2 успешно обновлён в {}", dir_str)
+            } else {
+                format!("WinNoLagg 1.2 установлен в {}", dir_str)
+            },
             exe_path: exe_str,
         }
     })
@@ -243,6 +399,7 @@ fn cmd_open_discord() {
 fn main() {
     tauri::Builder::default()
         .invoke_handler(tauri::generate_handler![
+            cmd_detect_existing_install,
             cmd_default_install_dir,
             cmd_browse_folder,
             cmd_run_install,

@@ -40,18 +40,22 @@
       <!-- Wizard Card -->
       <div class="wizard-card">
         <div class="step-dots">
-          <span class="step-dot active" data-step="1">1. Приветствие</span>
-          <span class="step-dot" data-step="2">2. Папка установки</span>
-          <span class="step-dot" data-step="3">3. Установка</span>
+          <span class="step-dot active" id="step-dot-1" data-step="1">1. Приветствие</span>
+          <span class="step-dot" id="step-dot-2" data-step="2">2. Папка установки</span>
+          <span class="step-dot" id="step-dot-3" data-step="3">3. Установка</span>
         </div>
 
         <!-- STEP 1: Welcome -->
         <section class="wizard-step active" id="step-1">
           <div class="badge-pill">РЕЛИЗ 1.2 · X64 / X86 WINDOWS</div>
-          <h1>Добро пожаловать в WinNoLagg</h1>
+          <h1 id="step1-title">Добро пожаловать в WinNoLagg</h1>
           <p class="lead">
             Мощный оптимизатор ПК и игр в один клик: стабильный 1% Low, таймер 0.5 мс, очистка памяти, живой мониторинг и тонкая настройка графики без лишнего хлама.
           </p>
+          <div id="existing-install-banner" class="update-banner hidden">
+            <div class="update-banner-title" id="existing-install-title">✓ Найден установленный WinNoLagg</div>
+            <div class="update-banner-path" id="existing-install-path"></div>
+          </div>
           <div class="feature-chips">
             <span>⚡ Максимум FPS и низкий Input Lag</span>
             <span>🎮 Авто-ускорение под игры</span>
@@ -70,8 +74,8 @@
 
         <!-- STEP 2: Minimal Path & Shortcuts -->
         <section class="wizard-step" id="step-2">
-          <h2>Куда установить WinNoLagg?</h2>
-          <p class="muted" style="margin-bottom:14px;">Выберите папку установки. Всё остальное настроится автоматически.</p>
+          <h2 id="step2-title">Куда установить WinNoLagg?</h2>
+          <p id="step2-sub" class="muted" style="margin-bottom:14px;">Выберите папку установки. Всё остальное настроится автоматически.</p>
 
           <label class="field-lbl">
             <span>Папка установки</span>
@@ -100,7 +104,7 @@
 
         <!-- STEP 3: Progress & Finish -->
         <section class="wizard-step" id="step-3">
-          <h2 id="install-title">Установка WinNoLagg 1.1.0…</h2>
+          <h2 id="install-title">Установка WinNoLagg 1.2…</h2>
           <p id="install-sub" class="muted" style="margin-bottom:14px;">Подготовка файлов…</p>
 
           <div class="progress-track">
